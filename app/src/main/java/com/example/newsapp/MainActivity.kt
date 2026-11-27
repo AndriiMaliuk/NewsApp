@@ -3,42 +3,58 @@ package com.example.newsapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.activity.viewModels
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.newsapp.ui.theme.NewsAppTheme
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
-import android.util.Log
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.newsapp.data.api.RetrofitClient
-import kotlin.coroutines.cancellation.CancellationException
+import com.example.newsapp.data.repository.NewsRepositoryImpl
+import com.example.newsapp.ui.news.NewsViewModel
+import com.example.newsapp.ui.news.NewsViewModelFactory
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 
 class MainActivity : ComponentActivity() {
+
+    private val repository by lazy {
+        NewsRepositoryImpl(
+            apiKey = "af3f29b44e38472899fbc979a2bfbed7",
+            newsApi = RetrofitClient.api
+        )
+    }
+
+    private val newsViewModel: NewsViewModel by viewModels {
+        NewsViewModelFactory(repository)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
         setContent {
-        }
-        lifecycleScope.launch {
-            try {
-                val topHeadlines = RetrofitClient.api.getTopHeadlines(
-                    country = "us",
-                    category = "technology",
-                    apiKey = "af3f29b44e38472899fbc979a2bfbed7"
-                )
-                Log.d("!!!",topHeadlines.totalResults.toString())
-                topHeadlines.articles.forEach {
-                    Log.d("!!!",it.title)
+            val state by newsViewModel.uiState
+                .collectAsStateWithLifecycle()
+
+            when {
+                state.isLoading -> {
+                    CircularProgressIndicator()
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("NEWS_API", "Request failed", e)
+
+                state.error != null -> {
+                    Text(text = state.error ?: "Unknown error")
+                }
+
+                state.articles.isEmpty() -> {
+                    Text("No articles found")
+                }
+
+                else -> {
+                    LazyColumn {
+                        items(state.articles) { article ->
+                            Text(text = article.title)
+                        }
+                    }
+                }
             }
         }
     }
