@@ -4,16 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Text
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.newsapp.data.api.RetrofitClient
 import com.example.newsapp.data.repository.NewsRepositoryImpl
 import com.example.newsapp.ui.news.NewsViewModel
 import com.example.newsapp.ui.news.NewsViewModelFactory
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
+import com.example.newsapp.ui.news.NewsRoute
 
 class MainActivity : ComponentActivity() {
 
@@ -32,30 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            val state by newsViewModel.uiState
-                .collectAsStateWithLifecycle()
-
-            when {
-                state.isLoading -> {
-                    CircularProgressIndicator()
-                }
-
-                state.error != null -> {
-                    Text(text = state.error ?: "Unknown error")
-                }
-
-                state.articles.isEmpty() -> {
-                    Text("No articles found")
-                }
-
-                else -> {
-                    LazyColumn {
-                        items(state.articles) { article ->
-                            Text(text = article.title)
-                        }
-                    }
-                }
-            }
+            NewsRoute(newsViewModel)
         }
     }
 }
