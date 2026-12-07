@@ -18,6 +18,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertNotNull
 import org.junit.jupiter.api.assertNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
+import com.example.newsapp.ui.NewsEffect
+
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class NewsViewModelTest {
@@ -228,6 +232,26 @@ class NewsViewModelTest {
         assertEquals(expectedArticles, viewModel.uiState.value.articles)
         assertFalse(viewModel.uiState.value.isLoading)
         assertNull(viewModel.uiState.value.error)
+    }
+
+    @Test
+    fun shouldEmitOpenArticleEffect() = runTest {
+        // Arrange
+        val article = createArticle("Test news")
+
+        // Act
+        viewModel.onIntent(NewsIntent.ArticleClicked(article))
+
+        testScheduler.runCurrent()
+
+        val effect = withTimeout(1000L) {
+            viewModel.effect.first()
+        }
+
+        // Assert
+        assertTrue(effect is NewsEffect.OpenArticle)
+        val openArticleEffect = effect as NewsEffect.OpenArticle
+        assertEquals(article.url, openArticleEffect.url)
     }
 
     private fun createArticle(title: String): Article {

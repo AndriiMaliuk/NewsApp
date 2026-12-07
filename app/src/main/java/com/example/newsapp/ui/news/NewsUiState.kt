@@ -8,5 +8,11 @@ data class NewsUiState(
     val error: String? = null,
     val query: String = "",
     val category: String = "technology",
-    val country: String	= "us"
+    val country: String	= "us",
+    val currentPage: Int = 0,
+    val pageSize: Int = 20,
+    val totalResults: Int = 0,
+    val isLoadingMore: Boolean = false,
+    val endReached: Boolean = false,
+    val paginationError: String? = null
 )

@@ -30,12 +30,14 @@ import com.example.newsapp.ui.news.components.NewsSearchBar
 @Composable
 fun NewsScreen(
     uiState: NewsUiState,
-    onIntent: (NewsIntent) -> Unit
+    onIntent: (NewsIntent) -> Unit,
+    title: String,
+    controls: @Composable () -> Unit
 ) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("News App") },
+                title = { Text(title) }
             )
 
         }
@@ -44,20 +46,7 @@ fun NewsScreen(
             modifier = Modifier.fillMaxSize()
                 .padding(innerPadding)
         ) {
-            NewsSearchBar(
-                query = uiState.query,
-                onQueryChanged = {
-                    onIntent(NewsIntent.QueryChanged(it))
-                },
-                onSearch = {
-                    onIntent(NewsIntent.SearchNews)
-                },
-            )
-            CategorySelector(
-                selectedCategory = uiState.category,
-                onCategoryChanged = { onIntent(NewsIntent.CategoryChanged(it)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            controls()
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -85,9 +74,29 @@ fun NewsScreen(
                     else -> {
                         NewsList(
                             articles = uiState.articles,
+                            currentPage = uiState.currentPage,
+
+                            canLoadMore =
+                                !uiState.isLoading &&
+                                        !uiState.isLoadingMore &&
+                                        !uiState.endReached &&
+                                        uiState.currentPage > 0 &&
+                                        uiState.paginationError == null,
+
+                            isLoadingMore = uiState.isLoadingMore,
+                            paginationError = uiState.paginationError,
+
                             onArticleClick = { article ->
                                 onIntent(NewsIntent.ArticleClicked(article))
-                            }
+                            },
+
+                            onLoadNextPage = {
+                                onIntent(NewsIntent.LoadNextPage)
+                            },
+
+                            onRetry = {
+                                onIntent(NewsIntent.Retry)
+                            },
                         )
                     }
                 }
@@ -95,15 +104,4 @@ fun NewsScreen(
         }
 
     }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun NewsScreenPreview() {
-    NewsScreen(
-        uiState = NewsUiState(
-            isLoading = true
-        ),
-        onIntent = {}
-    )
 }

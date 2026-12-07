@@ -5,7 +5,8 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.newsapp.domain.repository.NewsRepository
 
 class NewsViewModelFactory(
-    private val repository: NewsRepository
+    private val repository: NewsRepository,
+    private val initialCategory: String = "technology"
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -13,13 +14,10 @@ class NewsViewModelFactory(
         modelClass: Class<T>
     ): T {
 
-        if (modelClass == NewsViewModel::class.java) {
-            return NewsViewModel(repository) as T
-        }
-
-        throw IllegalArgumentException(
-            "Unknown ViewModel class"
-        )
+        return NewsViewModel(
+            repository = repository,
+            initialCategory = initialCategory
+        ) as T
 
     }
 }

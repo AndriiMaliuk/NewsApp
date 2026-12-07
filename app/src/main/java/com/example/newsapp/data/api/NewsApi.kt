@@ -11,12 +11,16 @@ interface NewsApi {
     suspend fun getTopHeadlines(
         @Query("country") country: String,
         @Query("category") category: String,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20,
         @Header("X-Api-Key") apiKey: String
     ): NewsResponseDto
 
     @GET("v2/everything")
     suspend fun searchNews(
         @Query("q") query: String,
+        @Query("page") page: Int = 1,
+        @Query("pageSize") pageSize: Int = 20,
         @Header("X-Api-Key") apiKey: String
     ): NewsResponseDto
 }

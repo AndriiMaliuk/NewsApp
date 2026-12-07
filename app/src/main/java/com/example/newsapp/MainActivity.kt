@@ -3,31 +3,42 @@ package com.example.newsapp
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.viewModels
-import com.example.newsapp.data.api.RetrofitClient
-import com.example.newsapp.data.repository.NewsRepositoryImpl
-import com.example.newsapp.ui.news.NewsViewModel
-import com.example.newsapp.ui.news.NewsViewModelFactory
-import com.example.newsapp.ui.news.NewsRoute
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.rememberNavController
+import com.example.newsapp.ui.navigation.BottomNavigationBar
+import com.example.newsapp.ui.navigation.NewsNavHost
+import androidx.compose.foundation.layout.consumeWindowInsets
 
 class MainActivity : ComponentActivity() {
 
     private val repository by lazy {
-        NewsRepositoryImpl(
-            apiKey = "af3f29b44e38472899fbc979a2bfbed7",
-            newsApi = RetrofitClient.api
-        )
-    }
-
-    private val newsViewModel: NewsViewModel by viewModels {
-        NewsViewModelFactory(repository)
+        (application as NewsApplication)
+            .appComponent
+            .newsRepository()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
-            NewsRoute(newsViewModel)
+            val navController = rememberNavController()
+
+            Scaffold(
+                bottomBar = {
+                    BottomNavigationBar(navController)
+                }
+            ) { innerPadding ->
+
+                NewsNavHost(
+                    navController = navController,
+                    repository = repository,
+                    modifier = Modifier
+                        .padding(innerPadding)
+                        .consumeWindowInsets(innerPadding)
+                )
+            }
         }
     }
 }

@@ -8,6 +8,6 @@ sealed interface NewsIntent {
     data object Retry : NewsIntent
     data class QueryChanged(val query: String) : NewsIntent
     data class CategoryChanged(val category: String) : NewsIntent
-
     data class ArticleClicked(val article: Article) : NewsIntent
+    data object LoadNextPage : NewsIntent
 }
