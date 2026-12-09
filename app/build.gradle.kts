@@ -62,6 +62,8 @@ android {
 }
 
 dependencies {
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
     implementation(libs.dagger)
     ksp(libs.dagger.compiler)
     implementation("androidx.compose.material:material-icons-core")

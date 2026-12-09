@@ -10,6 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.newsapp.ui.navigation.BottomNavigationBar
 import com.example.newsapp.ui.navigation.NewsNavHost
 import androidx.compose.foundation.layout.consumeWindowInsets
+import com.example.newsapp.ui.theme.NewsAppTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -24,20 +25,21 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val navController = rememberNavController()
+            NewsAppTheme {
+                Scaffold(
+                    bottomBar = {
+                        BottomNavigationBar(navController)
+                    }
+                ) { innerPadding ->
 
-            Scaffold(
-                bottomBar = {
-                    BottomNavigationBar(navController)
+                    NewsNavHost(
+                        navController = navController,
+                        repository = repository,
+                        modifier = Modifier
+                            .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
+                    )
                 }
-            ) { innerPadding ->
-
-                NewsNavHost(
-                    navController = navController,
-                    repository = repository,
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .consumeWindowInsets(innerPadding)
-                )
             }
         }
     }

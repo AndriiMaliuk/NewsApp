@@ -7,6 +7,6 @@ import com.example.newsapp.di.DaggerAppComponent
 class NewsApplication : Application() {
 
     val appComponent: AppComponent by lazy {
-        DaggerAppComponent.create()
+        DaggerAppComponent.factory().create(applicationContext)
     }
 }
