@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">NewsApp</string>
     <string name="news_empty">News not found</string>
+    <string name="image_unavailable">Image unavailable</string>
 </resources>

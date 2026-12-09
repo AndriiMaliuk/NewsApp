@@ -1,7 +1,9 @@
 package com.example.newsapp.ui.news.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,18 +15,22 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.newsapp.domain.model.Article
+import com.example.newsapp.R
 
 @Composable
 fun NewsCard(
@@ -32,6 +38,9 @@ fun NewsCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    var imageUnavailable by remember(article.imageUrl) {
+        mutableStateOf(article.imageUrl.isNullOrBlank())
+    }
     val request = ImageRequest.Builder(LocalContext.current)
         .data(article.imageUrl)
         .crossfade(true)
@@ -49,18 +58,41 @@ fun NewsCard(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            AsyncImage(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
-                model = request,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                placeholder = ColorPainter(Color.LightGray),
-                error = ColorPainter(Color.Gray),
-                fallback = ColorPainter(Color.LightGray)
-            )
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = request,
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Crop,
+                    onSuccess = {
+                        imageUnavailable = false
+                    },
+                    onError = { state ->
+                        imageUnavailable = true
+
+                        Log.e(
+                            "NEWS_IMAGE",
+                            "Failed to load article image",
+                            state.result.throwable
+                        )
+                    }
+                )
+
+                if (imageUnavailable) {
+                    Text(
+                        text = stringResource(R.string.image_unavailable),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
+            }
             Text(
                 text = article.sourceName,
                 style = MaterialTheme.typography.bodyMedium,
