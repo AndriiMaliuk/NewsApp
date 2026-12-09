@@ -14,7 +14,7 @@ fun HomeScreen(
     NewsScreen(
         uiState = uiState,
         onIntent = onIntent,
-        title = "Home",
+        overlayControls = true,
         controls = {
             NewsSearchBar(
                 query = uiState.query,

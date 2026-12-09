@@ -2,4 +2,7 @@
     <string name="app_name">NewsApp</string>
     <string name="news_empty">News not found</string>
     <string name="image_unavailable">Image unavailable</string>
+    <string name="search_news_hint">Search news…</string>
+    <string name="search_news">Search news</string>
+    <string name="clear_search">Clear search text</string>
 </resources>

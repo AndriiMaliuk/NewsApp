@@ -16,7 +16,6 @@ fun CategoriesScreen(
     NewsScreen(
         uiState = uiState,
         onIntent = onIntent,
-        title = "Categories",
         controls = {
             CategorySelector(
                 selectedCategory = uiState.category,
